@@ -1,14 +1,33 @@
+import dotenv from "dotenv";
+dotenv.config();
+
 import { MongoClient, ObjectId } from "mongodb";
 
-const urlMongo = process.env.MONGO_URL;
+function conectar() {
+    return MongoClient.connect(process.env.MONGO_URL);
+}
 
-MongoClient.connect(urlMongo) 
-    .then(conexion => {
-        let coleccion = conexion.db("colores").collection("colores");
 
-        coleccion.find().toArray() 
-            .then(resultado => {
-                console.log(resultado);
-                conexion.close();
-            })
-    })
+function leerColores() {
+    return new Promise((ok, ko) => {
+        let conexion = null;
+        conectar()
+        .then(conexionMongo => {
+            conexion = conexionMongo;
+            let coleccion = conexion.db("colores").collection("colores");
+            return coleccion.find({}).toArray();
+        })
+            .then(colores => ok(colores))
+            .catch(() => ko({ error: "error en la base de datos" }))
+            .finally(() => {
+                if(conexion){
+                    conexion.close();
+                }
+            });
+    });
+}
+
+
+leerColores()
+.then( x => console.log(x))
+.catch(x => console.log(x))

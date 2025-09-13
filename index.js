@@ -4,31 +4,42 @@ dotenv.config();
 import express from "express";
 import cors from "cors";
 
+
 const servidor = express();
 
 servidor.use(cors());
 
 servidor.use(express.json());
 
-servidor.get("/colores", async (peticion,respuesta) => {
-    try{
+servidor.get("/colores", (peticion, respuesta) => {
+    respuesta.json([]);
+});
 
-    } catch{
-
+servidor.post("/colores/nuevo", (peticion, respuesta, siguiente) => {
+    let { r, g, b } = peticion.body;
+    let valido = true;
+    [r, g, b].forEach(valor => 
+        valido = valido && valor != undefined && /^[0-9]{1,3}$/.test(valor) && Number(valor) <= 255);
+    if(!valido){
+        return siguiente(true);
     }
+    respuesta.status(201);
+    respuesta.json( {_id : "jsjsjsjsj"});
 });
 
-servidor.post("/colores/nuevo", (peticion,respuesta,siguiente) =>{
-
+servidor.delete("/colores/borrar/:id", (peticion, respuesta, siguiente) => {
+    let {id} = peticion.params;
+    if(!/^[0-9a-f]{24}$/.test(id)){
+        return siguiente();
+    }
+    respuesta.sendStatus(204);
 });
 
-servidor.delete("/colores/borrar/:id", (peeticion,respuesta,siguiente) =>{});
 
 
 
 
-
-servidor.use((error, peticion, respuesta, siguiente) => { 
+servidor.use((error, peticion, respuesta, siguiente) => {
     respuesta.status(400);
     respuesta.json({ error: "error en la petición" });
 });
